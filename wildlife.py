@@ -1,3 +1,4 @@
+# 플레이어에게 적대적인 야생동물들에 대한 객체를 정의한 파일
 from maze import Maze, Direction
 from player import Player
 from enum import Enum
@@ -71,6 +72,7 @@ class WildLife():
         """이 야생동물의 목표지점 결정 타입을 지정함"""
         self.goal_point_kind = goal_type
     
+    # -----------------------------------------------------
     # 플레이어 기반 최종 목표 지점을 결정함
     def find_goal_point(self):
         """플레이어 기반 최종 목표 지점을 결정함"""
@@ -82,7 +84,7 @@ class WildLife():
             self.goal_point = (self.player.current_row, self.player.current_col)
     
     # dir 방향으로 이동했을때 목표 좌표와 야생 동물 사이의 유클리드 거리를 구함
-    def calculate_distance_from_player(self, dir:Direction = None):
+    def _calculate_distance_from_player(self, dir:Direction = None):
         """- dir 방향으로 이동했을때 목표 좌표와 야생 동물 사이의 유클리드 거리를 구함
         - 실제로 야싱동물을 이동시키진 않음
         - 방향을 넣지 않으면 현재 야생동물 위치와 플레이어 위치 사이의 유클리드 거리를 구함"""
@@ -106,7 +108,7 @@ class WildLife():
             if dir == (self.facing + 2) % 4: continue
             # 이번 방향쪽에 벽 혹은 울타리가 있다변 후보 방향으로 취급하지 않음
             if self.maze.is_there_wall(self.current_point[0], self.current_point[1], dir): continue
-            this_time_distance = self.calculate_distance_from_player(dir)
+            this_time_distance = self._calculate_distance_from_player(dir)
             # 이번 방향이 가장 많이 거리를 줄일 수 있는 방향이라면
             if this_time_distance < min_distance:
                 min_distance = this_time_distance
@@ -138,6 +140,22 @@ class WildLife():
             raise RuntimeError("WildLife: 이동할수 없는 방향입니다: 미로 밖 탈출")
         self.current_point = next_point
         self.facing = dir
+    
+    # 턴 한번을 진행함
+    def progress_one_turn(self):
+        """턴 한번을 진행함"""
+        self.find_goal_point()
+        this_time_dir = self.determind_dir()
+        if this_time_dir == None:
+            self.turn_facing()
+        else:
+            self.move(this_time_dir)
+    
+    # 지금 이 야생동물과 플레이어가 같은 칸에 있는지 확인하는 함수
+    def is_encount_player(self):
+        if self.current_point == (self.player.current_row, self.player.current_col):
+            return True
+        return False
 
 # -----------------------------------------------------
 

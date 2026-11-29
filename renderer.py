@@ -57,12 +57,14 @@ class Renderer:
         self.player_icon:bool = False
         self.stick_icon:bool = False
         self.exit_icon:bool = False
+        self.wildlife_icon:bool = False
         
         # 여백
         self.player_icon_margin:int = None
         self.start_point_icon_margin:int = None
         self.stick_icon_margin:int = None
         self.exit_icon_margin:int = None
+        self.wildlife_icon_margin:int = None
         
         # 미로 그림 시작 지점. 모든 그림의 시작지점은 왼쪽 상단으로 고정
         self.start_x = 10
@@ -78,13 +80,14 @@ class Renderer:
         self.stick_icon_color = "brown"
         self.exit_icon_color = "green"
         self.cursor_dir_color = (255, 0, 255)   # 마젠타 색
+        self.wildlife_icon_color = "yellow"
         
         # 배경 이미지와 해당 배경위에 그림을 그릴 수 있는 "브러시" 객체 생성
         self.maze_image = Image.new("RGB",(self.screen_width, self.screen_height), self.background_color)
         self.maze_brush = ImageDraw.Draw(self.maze_image)
     
     # 각종 아이콘의 색을 변경하는 함수
-    def set_icon_color(self, background_color = (0,0,0), wall_color = (255, 255, 255), fence_color = "orange", start_point_icon_color = "blue", cursor_color = (135, 206, 235), player_icon_color = "red", stick_icon_color = "brown", exit_icon_color = "green", cursor_dir_color = (255, 0, 255)):
+    def set_icon_color(self, background_color = (0,0,0), wall_color = (255, 255, 255), fence_color = "orange", start_point_icon_color = "blue", cursor_color = (135, 206, 235), player_icon_color = "red", stick_icon_color = "brown", exit_icon_color = "green", cursor_dir_color = (255, 0, 255), wildlife_icon_color = "yellow"):
         """각종 아이콘의 색을 변경하는 함수"""
         self.background_color = background_color
         self.wall_color = wall_color
@@ -95,6 +98,25 @@ class Renderer:
         self.stick_icon_color = stick_icon_color
         self.exit_icon_color = exit_icon_color
         self.cursor_dir_color = cursor_dir_color
+        self.wildlife_icon_color = wildlife_icon_color
+      
+    # 각 렌더링 객체를 그릴지 설정하는 함수
+    def set_rendering_icons(self, draw_start_point_icon:bool, draw_player:bool, draw_stick:bool, draw_exit:bool, draw_wildlife:bool):
+        """각 렌더링 객체를 그릴지 설정하는 함수"""
+        self.start_point_icon = draw_start_point_icon
+        self.player_icon = draw_player
+        self.stick_icon = draw_stick
+        self.exit_icon = draw_exit
+        self.wildlife_icon = draw_wildlife
+    
+    # 각 렌더링 해야하는 객체의 여백을 설정하는 함수
+    def set_rendering_icons_margin(self, start_point_icon_margin:int, player_icon_margin:int, stick_icon_margin:int, exit_icon_margin:int, wildlife_icon_margin:int):
+        """각 렌더링 해야하는 객체의 여백을 설정하는 함수"""
+        self.start_point_icon_margin = start_point_icon_margin
+        self.player_icon_margin = player_icon_margin
+        self.stick_icon_margin = stick_icon_margin
+        self.exit_icon_margin = exit_icon_margin
+        self.wildlife_icon_margin = wildlife_icon_margin
         
     # (row, col) 위치의 미로 칸의 렌더링 기준점(왼쪽 상단 기둥)의 좌표를 리스트로 반환
     def find_pillar_anchor_point(self, row:int, col:int):
@@ -115,7 +137,6 @@ class Renderer:
         if start_x > end_x or start_y > end_y:
             return False
         return True
-    
     
     # 미로 한칸의 상단 벽의 좌측 상단, 우측 하단의 좌표를 구하여 반환하는 함수
     def return_up_wall_points(self, pillar_anchor:list):
@@ -214,23 +235,6 @@ class Renderer:
             case _:
                 raise ValueError("Renderer: 렌더링 할 수 없는 벽 방향입니다.")
 
-    # 각 렌더링 객체를 그릴지 설정하는 함수
-    def set_rendering_icons(self, draw_start_point_icon:bool, draw_player:bool, draw_stick:bool, draw_exit:bool):
-        """각 렌더링 객체를 그릴지 설정하는 함수"""
-        self.start_point_icon = draw_start_point_icon
-        self.player_icon = draw_player
-        self.stick_icon = draw_stick
-        self.exit_icon = draw_exit
-    
-    # 각 렌더링 해야하는 객체의 여백을 설정하는 함수
-    def set_rendering_icons_margin(self, start_point_icon_margin:int, player_icon_margin:int, stick_icon_margin:int, exit_icon_margin:int):
-        """각 렌더링 해야하는 객체의 여백을 설정하는 함수"""
-        self.start_point_icon_margin = start_point_icon_margin
-        self.player_icon_margin = player_icon_margin
-        self.stick_icon_margin = stick_icon_margin
-        self.exit_icon_margin = exit_icon_margin
-    
-
     # -----------------------------------------------------
 
     # 플레이어를 렌더링 하는 함수
@@ -301,7 +305,45 @@ class Renderer:
                 self.maze_brush.rectangle(self.return_left_wall_points(pillar_anchor = pillar_anchor), fill = self.cursor_dir_color)
                 self.maze_brush.rectangle(self.return_right_wall_points(pillar_anchor = other_side_pillar_anchor), fill = self.cursor_dir_color)
         
-
+    # 쳐다보는 방향까지 고려하여, 삼각형의 좌표를 반환하는 함수
+    def return_triangle_pos_with_facing_dir(self, point:tuple, dir:Direction, margin:int):
+        """쳐다보는 방향까지 고려하여, 삼각형의 좌표를 반환하는 함수"""
+        pillar_anchor = self.find_pillar_anchor_point(point[0], point[1])
+        # [start_x, start_y, end_x, end_y]
+        [start_x, start_y, end_x, end_y] = self.return_inner_cell_points(pillar_anchor = pillar_anchor, margin = margin)
+        
+        # start_x, start_y
+        left_up = (start_x, start_y)
+        
+        # end_x, start_y
+        right_up = (end_x, start_y)
+        
+        # end_x, end_y
+        right_down = (end_x, end_y)
+        
+        # start_x, end_y
+        left_down = (start_x, end_y)
+        
+        mid_upside = ((start_x + end_x)/2, start_y)
+        mid_rightside = (end_x, (start_y + end_y)/2)
+        mid_downside = ((start_x + end_x)/2, end_y)
+        mid_leftside = ((start_x, (start_y + end_y)/2))
+        
+        match dir:
+            case Direction.UP:
+                return [mid_upside, left_down, right_down]
+            case Direction.RIGHT:
+                return [mid_rightside, left_up, left_down]
+            case Direction.DOWN:
+                return [mid_downside, left_up, right_up]
+            case Direction.LEFT:
+                return [mid_leftside, right_up, right_down]
+    
+    # 곰을 그리는 함수
+    def _draw_bear(self):
+        for wildlife in self.maze.wildlife_list:
+            points = self.return_triangle_pos_with_facing_dir(point = wildlife.current_point, dir = wildlife.facing, margin = self.wildlife_icon_margin)
+            self.maze_brush.polygon(points, fill = self.wildlife_icon_color)
     # -----------------------------------------------------
     # 최종적으로 모든 칸의 벽을 렌더링 하도록 하는 함수. LCD 출력은 안함. maze_image 이미지 반환
     def draw_maze(self):
@@ -314,11 +356,13 @@ class Renderer:
         for row in range(maze_size):
             for col in range(maze_size):
                 self.draw_wall(row, col)
-        # 그리는 순서: 시작 지점 -> 출구 -> 막대기 -> 플레이어 -> 커서
+        # 그리는 순서: 시작 지점 -> 출구 -> 막대기 -> 플레이어 -> 야생동물 -> 커서
         if self.start_point_icon: self._draw_start_point_icon()
         if self.exit_icon: self._draw_exit()
         if self.stick_icon: self._draw_stick()
         if self.player_icon: self._draw_player()
+        if self.wildlife_icon: self._draw_bear()
+        
         if self.maze.mode == Mode.SELECT:
             self._draw_cursor()
         elif self.maze.mode == Mode.DIR:

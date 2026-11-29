@@ -36,6 +36,7 @@ draw_start_point_icon = False
 draw_player = True
 draw_stick = True
 draw_exit = True
+draw_wildlife = True
 
 # 렌더링 아이콘 색
 background_color = (0,0,0)
@@ -48,12 +49,14 @@ player_icon_color = "red"
 stick_icon_color = "brown"
 exit_icon_color = "green"
 cursor_dir_color = (255, 0, 255)
+wildlife_icon_color = "yellow"
 
 ## 렌더링 아이콘마다 여백 값
 start_point_icon_margin = 0
 player_icon_margin = 2
 stick_icon_margin = 7
 exit_icon_margin = 0
+wildlife_icon_margin = 2
 
 #야생동물 관련
 ## 곰 한마리 스폰되는 스테이지 범위
@@ -83,13 +86,15 @@ def initialize_maze(maze:Maze, player:Player, maze_generator:MazeGenerator, maze
             draw_start_point_icon = draw_start_point_icon, 
             draw_player = draw_player, 
             draw_stick = draw_stick,
-            draw_exit = draw_exit)
+            draw_exit = draw_exit,
+            draw_wildlife = draw_wildlife)
         # 각 아이콘별 여백 설정
         maze_renderer.set_rendering_icons_margin(
             start_point_icon_margin = start_point_icon_margin,
             player_icon_margin = player_icon_margin,
             stick_icon_margin = stick_icon_margin,
-            exit_icon_margin = exit_icon_margin)
+            exit_icon_margin = exit_icon_margin,
+            wildlife_icon_margin = wildlife_icon_margin)
         # 각 아이콘별 색 설정
         maze_renderer.set_icon_color(
             background_color = background_color,
@@ -100,7 +105,8 @@ def initialize_maze(maze:Maze, player:Player, maze_generator:MazeGenerator, maze
             player_icon_color = player_icon_color,
             stick_icon_color = stick_icon_color,
             exit_icon_color = exit_icon_color,
-            cursor_dir_color = cursor_dir_color
+            cursor_dir_color = cursor_dir_color,
+            wildlife_icon_color = wildlife_icon_color
         )
     else:
         # 두번째 이상 호출부터면 이전 스테이지의 영향을 받지 않기 위해 일부 객체 초기화
@@ -209,8 +215,10 @@ def main():
         cursor = cursor,
         first_using = True)
     
+    game_over:bool = False
+    
     # 무한 스테이지 반복
-    while True:
+    while not game_over:
         # 미로 이미지를 새로고침 및 LCD에 출력함
         refresh_maze_image(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
         
@@ -219,7 +227,7 @@ def main():
             terminal_debugger.print_stage_num()
 
         # 입력을 주기적으로 감지
-        while True:
+        while not game_over:
             refresh_maze_image(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
             time.sleep(0.02)
             # 미로의 모드에 따라 입력의 역할이 달라짐.
@@ -234,7 +242,24 @@ def main():
                                 if item_dropper.remove_stick():
                                     player.stick_num += 1
                                     player.score += 1
+                                
+                                # 미로에 있는 모든 야생동물에 대해서 우선 플레이어가 움직여서 본인과 마주쳤는지 확인
+                                for wild_life in maze.wildlife_list:
+                                    # 만약 플레이어가 스스로 야생동물과 마주쳤다면 게임 오버
+                                    if wild_life.is_encount_player():
+                                        game_over = True
+                                        break
+                                    # 아직 마주치지 않았다면 해당 야생동물은 한턴 이동함
+                                    wild_life.progress_one_turn()
+                                    # 야생동물 이동 후에 플레이어와 마주쳤다면 게임 오버
+                                    if wild_life.is_encount_player():
+                                        game_over = True
+                                        break
+                                
+                                if game_over: break
+                                
                                 maze.turn += 1
+                                
                                 # 터미널 디버깅 기능이 켜져있다면
                                 if print_terminal_debuging:
                                     # 턴수 출력
@@ -243,6 +268,7 @@ def main():
                                     terminal_debugger.print_player_stick_num()
                                     # 플레이어의 점수 출력
                                     terminal_debugger.print_player_score()
+                                
                                 # 플레이어가 출구에 도착하면 움직임 감지를 중지함
                                 if player.is_player_arrived_exit():
                                     maze.stage += 1
@@ -294,18 +320,22 @@ def main():
                         maze.mode = Mode.SELECT
                         if print_terminal_debuging:
                             print("Mode: 칸 선택 모드로 전환")
-    
-        # 스테이지 초기화. 기존 객체를 그대로 전달받음
-        initialize_maze(
-            maze = maze, 
-            player = player,
-            maze_generator = maze_generator, 
-            maze_bradier = maze_braider, 
-            item_dropper = item_dropper, 
-            maze_renderer = maze_renderer,
-            cursor = cursor,
-            wildlife = wildlife,
-            first_using = False)
+        
+        # 게임 오버 상태가 아닐때만 수행
+        if not game_over:
+            # 스테이지 초기화. 기존 객체를 그대로 전달받음
+            initialize_maze(
+                maze = maze, 
+                player = player,
+                maze_generator = maze_generator, 
+                maze_bradier = maze_braider, 
+                item_dropper = item_dropper, 
+                maze_renderer = maze_renderer,
+                cursor = cursor,
+                wildlife = wildlife,
+                first_using = False)
+
+    print("----게임 오버----")
 
 if __name__ == "__main__":
     main()
