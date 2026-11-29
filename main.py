@@ -268,11 +268,6 @@ def main():
                                     terminal_debugger.print_player_stick_num()
                                     # 플레이어의 점수 출력
                                     terminal_debugger.print_player_score()
-                                
-                                # 플레이어가 출구에 도착하면 움직임 감지를 중지함
-                                if player.is_player_arrived_exit():
-                                    maze.stage += 1
-                                    break
                     
                     # 5버튼이 눌린것이 감지되면 칸 선택 모드로 변경
                     elif signal_observer.check_five_button_pressed():
@@ -282,6 +277,12 @@ def main():
                         if print_terminal_debuging:
                             print("Mode: 칸 선택 모드로 전환")
 
+                    # 플레이어가 출구에 도착한 상태에서 6번 버튼을 누르면 다음 스테이지로 넘어감
+                    elif signal_observer.check_six_button_pressed():
+                        if player.is_player_arrived_exit():
+                            maze.stage +=1
+                            break
+                    
                 # 미로의 모드가 칸 선택이라면...
                 case Mode.SELECT:
                     if signal_observer.check_five_button_pressed():
@@ -334,6 +335,9 @@ def main():
                 cursor = cursor,
                 wildlife = wildlife,
                 first_using = False)
+        else:
+            # 게임 오버시 마지막으로 플레이어와 야생동물이 마주친 그림을 LCD에 출력함
+            refresh_maze_image(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
 
     print("----게임 오버----")
 
