@@ -60,8 +60,14 @@ class Player:
         # 이미 벽이 있으면 울타리를 세우지 않음
         if self.maze.is_there_wall(point[0], point[1], d):
             return False
-        # 울타리를 세워도 출구까지 길이 남아있을때만 벽 세우기 가능
+        # 울타리를 세워도 출구까지 길이 남아있을때 우선 플레이어 <-> 출구는 이어져있음.
         if self.maze.is_there_path(start_point = (self.current_row, self.current_col), end_point = self.maze.exit_point, virtual_fence_point= point, virtual_fence_dir= d) >= 0:
+            # 곰 가두기 불허용일때만 아래 확인:
+            # 이번에 울타리를 둠으로써 어떠한 야생동물도 가둬지지 않을때만 울타리를 지을 수 있음
+            if not self.maze.can_bind_wildlife:
+                for wildlife_ in self.maze.wildlife_list:
+                    if self.maze.is_there_path(start_point = wildlife_.current_point, end_point = (self.current_row, self.current_col), virtual_fence_point= point, virtual_fence_dir= d) < 0:
+                        return False
             self.maze.change_wall(point[0], point[1], d, Wall.FENCE)
             return True
         return False

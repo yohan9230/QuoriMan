@@ -24,6 +24,9 @@ print_terminal_debuging = True
 maze_size = 10
 ## 처음 시작 시 플레이어가 바라보는 방향
 player_start_facing = Direction.UP
+## 야생동물 가두기 허용 여부
+## 못 가두게 되면 너무 난이도가 어려워짐. 또한 벽을 세울 수 없는 곳이 너무 많아짐
+can_bind_wildlife = True
 
 ## 스테이지별로 드랍되는 재료(막대기) 개수 설정
 stick_num = 15
@@ -63,10 +66,8 @@ wildlife_icon_margin = 2
 one_wildlife_stage = 1
 
 ## 곰 두마리 스폰되는 스테이지 범위
+## 해당 스테이지 다음부터 3마리씩 스폰됨
 two_wildlife_stage = 4
-
-## 곰 세마리 스폰되는 스테이지 범위
-three_wildlife_stage = 10
 
 ## 야생동물의 목표 지점을 플레이어와 몇칸 멀리 둘지
 wildlife_tracking_distance = 4
@@ -81,6 +82,8 @@ def initialize_maze(maze:Maze, player:Player, maze_generator:MazeGenerator, maze
     - 플레이어 객체는 건들지 않음"""
         # 미로 초기화가 첫 호출이라면
     if first_using:
+        # 미로에서 야생동물을 가둘 수 있는지 여부 설정
+        maze.can_bind_wildlife = can_bind_wildlife
         # 각 아이콘별로 그릴지 여부를 설정
         maze_renderer.set_rendering_icons(
             draw_start_point_icon = draw_start_point_icon, 

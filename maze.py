@@ -61,6 +61,8 @@ class Maze:
         self.turn:int = 0
         # 현재 스테이지 번호
         self.stage:int = 1
+        # 야생동물 가두기 허용
+        self.can_bind_wildlife:bool = None
         
         # 플레이어 시작 위치의 면 방향
         self.player_start_point_side_dir:Direction = None
