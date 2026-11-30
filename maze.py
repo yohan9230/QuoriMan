@@ -1,6 +1,7 @@
 # 미로의 기본 틀을 만드는 소스 파일. n * n 격자를 생성함.
 from enum import IntEnum, Enum
 import random
+import sys
 
 # 방향
 class Direction(IntEnum):
@@ -40,6 +41,8 @@ class Maze:
     
     DIR_ROW = [-1, 0, 1, 0]
     DIR_COL = [0, 1, 0, -1]
+    
+    MAXINT = sys.maxsize
     
     def __init__(self, maze_size:int):
         if maze_size <= 0:
@@ -102,7 +105,7 @@ class Maze:
         
         # 미로의 모드도 초기화하면 안됨.
         # self.mode = Mode.MOVE
-        
+
         self.make_horizontal_wall_list()
         self.make_vertical_wall_list()
 
@@ -277,18 +280,29 @@ class Maze:
                 self.exit_point = (exit_random_value, self.maze_size - 1)
         self.exit_point_side_dir = Direction((self.player_start_point_side_dir + 2) % 4)
     
-    # BFS로 A 위치부터 B 위치까지 길이 있는지 확인하는 함수
-    def is_having_path(self, search_starting_point:tuple, end_point:tuple, virtual_fence_point:tuple = None, virtual_fence_dir:Direction = None):
-        """- BFS로 특정 위치부터 다른 특정 위치까지 길이 있는지 확인하는 함수. 방문할 수 있으면 True, 없으면 False
-        - search_starting_point: 탐색 시작 지점. 주로 플레이어 아니면 맹수
-        - end_point: 도달하려는 위치, virtual_fence_point과 virtual_fence_dir: 사실상 울타리때문에 있는 인자임. 사용할때만 넣으면 됨"""
-        # 방문 후보를 저장하는 큐 자료구조.
+    # BFS 기반 다익스트라 맵(목표 위치로 도달하기 위한 필요한 걸음수를 저장한 2차원 리스트)을 만드는 함수
+    def _make_distance_map(self, start_point:tuple, virtual_fence_point:tuple = None, virtual_fence_dir:Direction = None):
+        """- 호출 시점의 다익스트라 맵을 반환함
+        - start_point: 다익스트라 맵을 만드는(BFS의) 시작점
+        - virtual_fence_point과 virtual_fence_dir: 사실상 울타리때문에 있는 인자임. 사용할때만 넣으면 됨"""
+        distance_map = []
+        
+        # BFS로 방문 후보를 저장하는 큐 자료구조.
         points_que = []
-        # 방문한 곳(이미 4방향에 대해 후보 탐색이 끝난 장소)를 저장한 집합. 다음 후보에서 자동 제외됨.
-        visitied = set()
+        
+        # 우선 모든 위치를 방문할 수 없다고(-1) 처리
+        for row in range(self.maze_size):
+            tmp_list = []
+            for col in range(self.maze_size):
+                # 갈수 없는 곳 = -1 로 우선 전부 채우기
+                tmp_list.append(-1)
+            distance_map.append(tmp_list)
+        
+        # 시작지점은 0 걸음만에 도달 가능함
+        distance_map[start_point[0]][start_point[1]] = 0
         
         # 탐색 시작 위치를 방문 후보 큐와 방문 위치에 추가
-        points_que.append(search_starting_point)
+        points_que.append(start_point)
         
         # 방문할 후보가 남아있는 동안 계속 반복(중간에 도착 지점을 찾으면 바로 return)
         while points_que:
@@ -299,15 +313,21 @@ class Maze:
                 # 다음 방문할 곳을 일단 변수에 저장
                 next_point = (current_point[0] + self.DIR_ROW[dir], current_point[1] + self.DIR_COL[dir])
                 # 다음에 갈 곳이 방문했던 곳이 아니고, 해당 방향에 벽이 없다면 방문 후보임. 벽 조회할때 가상의 울타리도 같이 고려함
-                if not (next_point[0], next_point[1]) in visitied and not (self.is_there_wall(current_point[0], current_point[1], dir, virtual_fence_point = virtual_fence_point, virtual_fence_dir = virtual_fence_dir)):
-                    # 도착지점에 도착했다면 True를 반환함
-                    if next_point == end_point: return True
+                if not (self.is_there_wall(current_point[0], current_point[1], dir, virtual_fence_point = virtual_fence_point, virtual_fence_dir = virtual_fence_dir)) and distance_map[next_point[0]][next_point[1]] == -1:
                     # 방문 후보에 추가
                     points_que.append(next_point)
-                    # 현 위치를 방문한 곳으로 추가.
-                    visitied.add(current_point)
-        # 갈 수 있는 모든 곳을 방문했음에도 도착지점에 도달하지 못하면 도달 할 수 없음이라고 판정
-        return False
+                    # 현 위치를 방문할 곳으로 추가.(후보 걸음수 = 현 위치 걸음수 + 1)
+                    distance_map[next_point[0]][next_point[1]] = distance_map[current_point[0]][current_point[1]] + 1
+        return distance_map
+        
+    # 거리를 반환하는 함수. 길이 없으면 -1을 반환.
+    def is_there_path(self, start_point:tuple, end_point:tuple, virtual_fence_point:tuple = None, virtual_fence_dir:Direction = None):
+        """거리를 반환하는 함수. 길이 없으면 -1을 반환."""
+        # 플레이어의 위치가 바뀌거나, 울타리가 지어지거나, 스테이지가 바뀌는 등 사실상 모든 행위에 다익스트라 맵을 다시 만드는게 정신건강에 좋을 듯 함
+        distance_map = self._make_distance_map(start_point = start_point, virtual_fence_point = virtual_fence_point, virtual_fence_dir = virtual_fence_dir)
+        
+        return distance_map[end_point[0]][end_point[1]]
+        
 
 # 직접 실행할때만 동작하는 실행코드
 if __name__ == "__main__":

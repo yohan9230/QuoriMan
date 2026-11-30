@@ -61,7 +61,7 @@ class Player:
         if self.maze.is_there_wall(point[0], point[1], d):
             return False
         # 울타리를 세워도 출구까지 길이 남아있을때만 벽 세우기 가능
-        if self.maze.is_having_path(search_starting_point = (self.current_row, self.current_col), end_point = self.maze.exit_point, virtual_fence_point= point, virtual_fence_dir= d):
+        if self.maze.is_there_path(start_point = (self.current_row, self.current_col), end_point = self.maze.exit_point, virtual_fence_point= point, virtual_fence_dir= d) >= 0:
             self.maze.change_wall(point[0], point[1], d, Wall.FENCE)
             return True
         return False

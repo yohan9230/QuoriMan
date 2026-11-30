@@ -77,11 +77,23 @@ class WildLife():
     def find_goal_point(self):
         """플레이어 기반 최종 목표 지점을 결정함"""
         if self.goal_point_kind == GoalPointType.FRONTWARD:
-            self.goal_point = (self.player.current_row + self.maze.DIR_ROW[self.player.facing] * self.tracking_distance, self.player.current_col + self.maze.DIR_COL[self.player.facing] * self.tracking_distance)
+            tmp_goal_point = [self.player.current_row + self.maze.DIR_ROW[self.player.facing] * self.tracking_distance, self.player.current_col + self.maze.DIR_COL[self.player.facing] * self.tracking_distance]
         elif self.goal_point_kind == GoalPointType.BACKWARD:
-            self.goal_point = (self.player.current_row + self.maze.DIR_ROW[(self.player.facing + 2) % 4] * self.tracking_distance, self.player.current_col + self.maze.DIR_COL[(self.player.facing + 2) % 4] * self.tracking_distance) 
+            tmp_goal_point = [self.player.current_row + self.maze.DIR_ROW[(self.player.facing + 2) % 4] * self.tracking_distance, self.player.current_col + self.maze.DIR_COL[(self.player.facing + 2) % 4] * self.tracking_distance]
         elif self.goal_point_kind == GoalPointType.PLAYER:
-            self.goal_point = (self.player.current_row, self.player.current_col)
+            tmp_goal_point = [self.player.current_row, self.player.current_col]
+        
+        # 만약 목표 지점이 미로 밖이라면 곰이 BFS로 거리를 추적할 수 없으므로 미로 내 가장 가까운 지점으로 목표지점을 변경
+        if self.maze.out_of_maze(tmp_goal_point[0], tmp_goal_point[1]):
+            if tmp_goal_point[0] < 0:
+                tmp_goal_point[0] = 0
+            elif tmp_goal_point[0] >= self.maze.maze_size:
+                tmp_goal_point [0] = self.maze.maze_size - 1
+            if tmp_goal_point[1] < 0:
+                tmp_goal_point[1] = 0
+            elif tmp_goal_point[1] >= self.maze.maze_size:
+                tmp_goal_point [1] = self.maze.maze_size - 1
+        self.goal_point = tuple(tmp_goal_point)
     
     # dir 방향으로 이동했을때 목표 좌표와 야생 동물 사이의 유클리드 거리를 구함
     def _calculate_distance_from_player(self, dir:Direction = None):
@@ -91,9 +103,19 @@ class WildLife():
         if dir != None:
             next_row = self.current_point[0] + self.maze.DIR_ROW[dir]
             next_col = self.current_point[1] + self.maze.DIR_COL[dir]
-            return ((self.goal_point[0] - next_row) ** 2 + (self.goal_point[1] - next_col) ** 2) ** (1/2)
+            distance = self.maze.is_there_path((next_row, next_col), self.goal_point)
+            if distance >= 0:
+                return distance
+            # 이동할 수 없는 곳이면 그냥 큰 수를 넣음
+            else:
+                return self.maze.MAXINT
         else:
-            return ((self.goal_point[0] - self.current_point[0]) ** 2 + (self.goal_point[1] - self.current_point[1]) ** 2) ** (1/2)
+            distance = self.maze.is_there_path((self.current_point[0], self.current_point[1]), self.goal_point)
+            if distance >= 0:
+                return distance
+            # 이동할 수 없는 곳이면 그냥 큰 수를 넣음
+            else:
+                return self.maze.MAXINT
     
     # 이동할수 있는 방향을 반환함. 이동할수 있는 방향이 없으면 None 반환
     def determind_dir(self):
