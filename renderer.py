@@ -128,10 +128,10 @@ class Renderer:
         self.gameover_info1_mid_pos = ((self.screen_width/2), ((self.screen_height/2) + (self.info_font_size/2)))
         # 게임 오버 화면의 정보 두번째 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
         self.gameover_info2_mid_pos = ((self.screen_width/2), ((self.screen_height/2) + (self.info_font_size/2) * 3))
-        # 게임 오버 화면의 최고 기록 정보 첫번째 줄 텍스트의 시작 지점(문장 전체의 가장 오른쪽 지점. 화면상 가장 아래 문장)
-        self.gameover_highest_record_info1_right_pos = (self.screen_width-1, ((self.screen_height) - (self.info_font_size/2)))
-        # 게임 오버 화면의 최고 기록 정보 두번째 줄 텍스트의 시작 지점(문장 전체의 가장 오른쪽 지점. 화면상 아래에서 두번째 문장)
-        self.gameover_highest_record_info2_right_pos = (self.screen_width-1, ((self.screen_height) - (self.info_font_size/2) * 3))
+        # 게임 오버 화면의 최고 기록 정보 첫번째 줄 텍스트의 시작 지점(문장 전체의 가장 오른쪽 아래 지점. 화면상 가장 아래 문장)
+        self.gameover_highest_record_info1_right_pos = (self.screen_width-1, self.screen_height-1)
+        # 게임 오버 화면의 최고 기록 정보 두번째 줄 텍스트의 시작 지점(문장 전체의 가장 오른쪽 아래 지점. 화면상 아래에서 두번째 문장)
+        self.gameover_highest_record_info2_right_pos = (self.screen_width-1, self.screen_height - 1 - (self.info_font_size/2) * 3)
         
     # 각종 아이콘의 색을 변경하는 함수
     def set_icon_color(self, background_color = (0,0,0), wall_color = (255, 255, 255), fence_color = "orange", start_point_icon_color = "blue", cursor_color = (135, 206, 235), player_icon_color = "red", stick_icon_color = "brown", exit_icon_color = "green", cursor_dir_color = (255, 0, 255), wildlife_icon_color = "yellow"):
@@ -439,8 +439,8 @@ class Renderer:
         self.gameover_brush.text(self.gameover_info1_mid_pos, f"Stage: {self.maze.stage}", font = self.info_font, anchor = "mm")
         self.gameover_brush.text(self.gameover_info2_mid_pos, f"Score(stick collect): {self.player.score}", font = self.info_font, anchor = "mm")
         
-        self.gameover_brush.text(self.gameover_highest_record_info1_right_pos, f"Highest Score: {highest_score}", font = self.info_font, anchor = "rm")
-        self.gameover_brush.text(self.gameover_highest_record_info2_right_pos, f"Highest Stage: {highest_stage}", font = self.info_font, anchor = "rm")
+        self.gameover_brush.text(self.gameover_highest_record_info1_right_pos, f"Highest Score: {highest_score}", font = self.info_font, anchor = "rd")
+        self.gameover_brush.text(self.gameover_highest_record_info2_right_pos, f"Highest Stage: {highest_stage}", font = self.info_font, anchor = "rd")
         return self.gameover_image
 
 # -----------------------------------------------------

@@ -174,7 +174,7 @@ def main():
     # 라즈베리 파이의 입력 신호를 받는 객체 생성
     signal_observer = InputObserver()
 
-    # 게임을 완전히 새롭게 시작할때마다 객체를 그냥 처음부터 다시 만듬.
+    # 게임을 완전히 새롭게 시작할때마다 객체를 그냥 처음부터 다시 만듬. LCD 관련은 다시 만들지 않음
     while True:
         maze = Maze(maze_size)
         maze_generator = MazeGenerator(maze = maze)
@@ -358,7 +358,7 @@ def main():
             # 게임 오버 화면 출력
             lcd_controller.show_the_image(maze_renderer.draw_gameover(highest_score = highest_score, highest_stage = highest_stage))
 
-            if terminal_debugger:
+            if print_terminal_debuging:
                 print("----게임 오버----")
 
             # 5번 버튼이 눌릴때까지 대기
