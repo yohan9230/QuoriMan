@@ -125,6 +125,8 @@ class Renderer:
         self.gameover_header1_font = ImageFont.load_default(size = self.gameover_header1_font_size)
         # 게임 오버 화면의 제목 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
         self.gameover_header1_mid_pos = ((self.screen_width / 2), ((self.screen_height / 2) - (self.title_header1_font_size / 2)))
+        # 게임 오버 텍스트 위에 있을 정보 텍스트의 시작 지점(문장 전체의 중앙 지점)
+        self.gameover_info0_mid_pos = ((self.screen_width / 2), ((self.screen_height / 2) - (self.title_header1_font_size / 2 ) * 2 - (self.info_font_size / 2)))
         # 게임 오버 화면의 정보 첫번째 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
         self.gameover_info1_mid_pos = ((self.screen_width/2), ((self.screen_height/2) + (self.info_font_size/2)))
         # 게임 오버 화면의 정보 두번째 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
@@ -444,7 +446,7 @@ class Renderer:
     def draw_title(self):
         """타이틀을 그리는 함수"""
         self._draw_background_grid(self.title_brush)
-        self.title_brush.text(self.title_header1_mid_pos, f"QuoriMan", font = self.title_header1_font, anchor = "mm")
+        self.title_brush.text(self.title_header1_mid_pos, f"QuoriMan", fill = "yellow", font = self.title_header1_font, anchor = "mm")
         self.title_brush.text(self.title_info_mid_pos, f"press #5 to start", font = self.info_font, anchor = "mm")
         return self.title_image
     
@@ -452,7 +454,8 @@ class Renderer:
     def draw_gameover(self, highest_score:int, highest_stage:int):
         """게임 오버 화면을 그리는 함수"""
         self._draw_background_grid(self.gameover_brush)
-        self.gameover_brush.text(self.gameover_header1_mid_pos, f"GameOver", font = self.gameover_header1_font, anchor = "mm")
+        self.gameover_brush.text(self.gameover_info0_mid_pos, f"press #5 to restart", fill = "red", font = self.info_font, anchor = "mm")
+        self.gameover_brush.text(self.gameover_header1_mid_pos, f"GameOver", fill = "yellow", font = self.gameover_header1_font, anchor = "mm")
         self.gameover_brush.text(self.gameover_info1_mid_pos, f"Stage: {self.maze.stage}", font = self.info_font, anchor = "mm")
         self.gameover_brush.text(self.gameover_info2_mid_pos, f"Score(stick collect): {self.player.score}", font = self.info_font, anchor = "mm")
         
