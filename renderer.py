@@ -6,12 +6,13 @@
 # 예를 들어서, (0,0) 칸의 렌더링 기준은 왼쪽 상단의 기둥이므로, (self.start_x, self.start_y) 가 된다.
 
 # PIL: 파이썬에서 그림을 만들고, 읽고, 고치고, 저장 할 수 있게 해주는 라이브러리
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 # 그릴 객체 관련 소스파일 전부 import
 from maze import Maze, Direction, Wall, Mode
 from player import Player
 from item_dropper import ItemDropper
 from cursor import Cursor
+
 
 class Renderer:
     screen_width:int
@@ -70,6 +71,11 @@ class Renderer:
         self.start_x = 10
         self.start_y = 20
         
+        # 상당 정보줄 텍스트의 시작 지점(첫 글자의 가장 왼쪽/오른쪽, 중간 높이) 설정
+        self.info_left_start_pos = (self.start_x, 9)
+        self.info_right_start_pos = (self.screen_width - self.start_x - 1, 9)
+        self.font_size = 16
+        
         # 배경색 및 벽 색
         self.background_color = (0,0,0)
         self.wall_color = (255, 255, 255)
@@ -85,6 +91,9 @@ class Renderer:
         # 배경 이미지와 해당 배경위에 그림을 그릴 수 있는 "브러시" 객체 생성
         self.maze_image = Image.new("RGB",(self.screen_width, self.screen_height), self.background_color)
         self.maze_brush = ImageDraw.Draw(self.maze_image)
+        
+        # 폰트 객체
+        self.font = ImageFont.load_default(size = self.font_size)
     
     # 각종 아이콘의 색을 변경하는 함수
     def set_icon_color(self, background_color = (0,0,0), wall_color = (255, 255, 255), fence_color = "orange", start_point_icon_color = "blue", cursor_color = (135, 206, 235), player_icon_color = "red", stick_icon_color = "brown", exit_icon_color = "green", cursor_dir_color = (255, 0, 255), wildlife_icon_color = "yellow"):
@@ -363,12 +372,18 @@ class Renderer:
         if self.player_icon: self._draw_player()
         if self.wildlife_icon: self._draw_bear()
         
+        # 현 모드에 따라서 커서 및 커서 방향까지 그림
         if self.maze.mode == Mode.SELECT:
             self._draw_cursor()
         elif self.maze.mode == Mode.DIR:
             self._draw_cursor()
             self._draw_cursor_dir()
-        
+            
+        # 모든 그림을 그린 다음, 마지막에 상단 정보줄을 그림
+        ## 왼쪽정렬: 스테이지 번호 및 점수출력
+        self.maze_brush.text(self.info_left_start_pos, f"Stage: {self.maze.stage}", fill = "white", font = self.font, anchor = "lm")
+        ## 오른쪽 정렬: 현 막대기 소지 개수 출력
+        self.maze_brush.text(self.info_right_start_pos, f"Stick: {self.player.stick_num}", fill = "white", font = self.font, anchor = "rm")
         return self.maze_image
 # -----------------------------------------------------
 # LCD에 직접 미로를 띄움
