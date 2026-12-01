@@ -365,6 +365,7 @@ def main():
             while True:
                 if signal_observer.check_five_button_pressed():
                     break
+                time.sleep(0.02)
             break
 
 if __name__ == "__main__":
