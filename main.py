@@ -168,8 +168,16 @@ def refresh_maze_image(maze_renderer:Renderer, lcd_controller:LCD):
     """미로 이미지를 새로고침 및 LCD에 출력함. 플레이어, 막대기 등 모든 객체 포함"""
     # 미로 이미지 만들기
     maze_image = maze_renderer.draw_maze()
-    # 첫 화면 내보내기
+    # 미로 화면 내보내기
     lcd_controller.show_the_image(maze_image)
+
+# 타이틀 이미지를 만들고 LCD에 출력
+def show_title(maze_renderer:Renderer, lcd_controller:LCD):
+    """타이틀 이미지를 만들고 LCD에 출력"""
+    # 타이틀 이미지 만들기
+    title_image = maze_renderer.draw_title()
+    # 타이틀 화면 내보내기
+    lcd_controller.show_the_image(title_image)
 
 def main():
     # -----------------------------------------------------
@@ -219,7 +227,17 @@ def main():
     
     game_over:bool = False
     
-    # 무한 스테이지 반복
+    # 타이틀을 출력함
+    show_title(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
+    
+    # 5번 버튼을 감지하면 타이틀에서 게임 시작으로 넘어감
+    while True:
+        if signal_observer.check_five_button_pressed():
+            maze.mode = Mode.MOVE
+            break
+        time.sleep(0.02)
+    
+    # 스테이지 시작 및 반복
     while not game_over:
         # 미로 이미지를 새로고침 및 LCD에 출력함
         refresh_maze_image(maze_renderer = maze_renderer, lcd_controller = lcd_controller)

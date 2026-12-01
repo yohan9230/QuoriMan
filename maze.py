@@ -18,6 +18,7 @@ class Wall(IntEnum):
     
 # 조작 모드(이동, 칸선택, 방향 선택)
 class Mode(Enum):
+    TITLE = -1
     MOVE = 0
     SELECT = 1
     DIR = 2
@@ -78,8 +79,8 @@ class Maze:
         self.wildlife_list = []
         
         
-        # 미로의 모드를 이동 모드로 초기화
-        self.mode = Mode.MOVE
+        # 미로의 모드를 타이틀 모드로 초기화
+        self.mode = Mode.TITLE
         
         self.make_horizontal_wall_list()
         self.make_vertical_wall_list()
