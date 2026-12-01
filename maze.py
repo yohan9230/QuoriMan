@@ -85,9 +85,10 @@ class Maze:
         self.make_horizontal_wall_list()
         self.make_vertical_wall_list()
     
-    # 생성자에 있는 작업을 그대로 다시 수행함
-    def reset(self):
-        """생성자에 있는 작업을 그대로 다시 수행함"""
+    # 생성자에 있는 작업을 그대로 다시 수행함. 단, 완전 초기화의 경우 스테이지 번호 및 미로 모드까지 초기화함
+    def reset(self, perfect_reset:bool = False):
+        """- 생성자에 있는 작업을 그대로 다시 수행함
+        - perfect_reset: 점수 및 미로 모드까지 완전 초기화"""
         if self.maze_size <= 0:
             raise ValueError("maze_size 값은 0이하 일수 없습니다. 변수값을 수정해주세요.")
         self._horizontal_wall_list = []
@@ -97,8 +98,6 @@ class Maze:
         self.start_col = None
         
         self.turn:int = 0
-        # 현재 스테이지 번호 <- 얘는 초기화하면 안됨
-        # self.stage:int = 1
         
         self.player_start_point_side_dir:Direction = None
         self.player_start_point:tuple = None
@@ -106,9 +105,12 @@ class Maze:
         self.exit_point:tuple = None
         self.wildlife_list = []
         
-        # 미로의 모드도 초기화하면 안됨.
-        # self.mode = Mode.MOVE
-
+        # 완벽 초기화값이 참일 경우...
+        if perfect_reset:
+            # 모드를 타이틀로 초기화
+            self.mode = Mode.TITLE
+            self.stage = 1
+        
         self.make_horizontal_wall_list()
         self.make_vertical_wall_list()
 

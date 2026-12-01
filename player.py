@@ -19,14 +19,15 @@ class Player:
         self.current_col:int = None
         
         # 플레이어가 현재 바라보고 있는 방향을 저장함
-        self.facing = facing
+        self.start_facing = facing
+        self.facing = self.start_facing
         
         # 플레이어가 가진 막대기 수 초기화
         self.stick_num = 0
         
         # 플레이어 점수
         self.score = 0
-    
+        
     # 플레이어의 위치를 변경하는 함수
     def move(self, dir:Direction):
         """- 플레이어의 위치를 변경하는 함수
@@ -114,7 +115,3 @@ if __name__ == "__main__":
                 player.move(Direction.LEFT)
             case _:
                 raise ValueError("Player: 이동할 수 없는 방향입니다.")
-        
-        
-        
-        

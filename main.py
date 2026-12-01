@@ -74,6 +74,10 @@ wildlife_tracking_distance = 4
 
 # -----------------------------------------------------
 
+# 최고점수와 스테이지 기록
+highest_score = 0
+highest_stage = 1
+
 # maze를 초기화 하는 함수
 def initialize_maze(maze:Maze, player:Player, maze_generator:MazeGenerator, maze_bradier:MazeBraider, item_dropper:ItemDropper, maze_renderer:Renderer, cursor:Cursor, wildlife:WildLife, first_using:bool):
     """- 기존 maze 객체를 격자수준부터 다시 만듬.
@@ -110,6 +114,7 @@ def initialize_maze(maze:Maze, player:Player, maze_generator:MazeGenerator, maze
             cursor_dir_color = cursor_dir_color,
             wildlife_icon_color = wildlife_icon_color
         )
+
     else:
         # 두번째 이상 호출부터면 이전 스테이지의 영향을 받지 않기 위해 일부 객체 초기화
         maze.reset()
@@ -163,173 +168,44 @@ def initialize_maze(maze:Maze, player:Player, maze_generator:MazeGenerator, maze
     # 막대기 위치 결정
     item_dropper.decide_stick_pos()
 
-
 def main():
-    # -----------------------------------------------------
-    maze = Maze(maze_size)
-    maze_generator = MazeGenerator(maze = maze)
-    maze_braider = MazeBraider(maze)
-    
-    # 칸 선택하는 커서 객체 생성
-    cursor = Cursor(maze = maze)
-    
-    # 플레이어 객체 생성
-    player = Player(maze, facing = player_start_facing)
-    
-    # 야생동물 객체 생성
-    wildlife = WildLife(maze, player, tracking_distance = wildlife_tracking_distance)
-
-    # 아이템 드롭퍼 객체 생성
-    item_dropper = ItemDropper(stick_num, player, maze)
-    
-    # 렌더링 객체 생성
-    maze_renderer = Renderer(maze = maze, player = player, item_dropper = item_dropper, cursor = cursor)
-
-    # 터미널 디버깅 기능이 켜져있다면 import 및 객체 생성
-    if print_terminal_debuging:
-        from terminal_debugger import TerminalDebugger
-        terminal_debugger = TerminalDebugger(maze = maze, player = player)
-    
     # 렌더링한 이미지를 LCD에 출력하기 위한 LCD 객체 생성
     lcd_controller = LCD()
-    
     # 라즈베리 파이의 입력 신호를 받는 객체 생성
     signal_observer = InputObserver()
 
-    # -----------------------------------------------------
-    
-    # 미로 최초 초기화
-    initialize_maze(
-        maze = maze, 
-        player = player,
-        maze_generator = maze_generator, 
-        maze_bradier = maze_braider, 
-        item_dropper = item_dropper, 
-        maze_renderer = maze_renderer,
-        wildlife = wildlife,
-        cursor = cursor,
-        first_using = True)
-    
-    game_over:bool = False
-    
-    # 타이틀을 출력함
-    lcd_controller.show_the_image(maze_renderer.draw_title())
-    
-    # 5번 버튼을 감지하면 타이틀에서 게임 시작으로 넘어감
+    # 게임을 완전히 새롭게 시작할때마다 객체를 그냥 처음부터 다시 만듬.
     while True:
-        if signal_observer.check_five_button_pressed():
-            maze.mode = Mode.MOVE
-            break
-        time.sleep(0.02)
-    
-    # 스테이지 시작 및 반복
-    while not game_over:
-        # 미로 이미지를 새로고침 및 LCD에 출력함
-        lcd_controller.show_the_image(maze_renderer.draw_maze())
-        
+        maze = Maze(maze_size)
+        maze_generator = MazeGenerator(maze = maze)
+        maze_braider = MazeBraider(maze)
+
+        # 칸 선택하는 커서 객체 생성
+        cursor = Cursor(maze = maze)
+
+        # 플레이어 객체 생성
+        player = Player(maze, facing = player_start_facing)
+
+        # 야생동물 객체 생성
+        wildlife = WildLife(maze, player, tracking_distance = wildlife_tracking_distance)
+
+        # 아이템 드롭퍼 객체 생성
+        item_dropper = ItemDropper(stick_num, player, maze)
+
+        # 렌더링 객체 생성
+        maze_renderer = Renderer(maze = maze, player = player, item_dropper = item_dropper, cursor = cursor)
+
+        # 터미널 디버깅 기능이 켜져있다면 import 및 객체 생성
         if print_terminal_debuging:
-            print("-----------------")
-            terminal_debugger.print_stage_num()
+            from terminal_debugger import TerminalDebugger
+            terminal_debugger = TerminalDebugger(maze = maze, player = player)
 
-        # 입력을 주기적으로 감지
-        while not game_over:
-            lcd_controller.show_the_image(maze_renderer.draw_maze())
-            time.sleep(0.02)
-            # 미로의 모드에 따라 입력의 역할이 달라짐.
-            match maze.mode:
-                # 미로의 모드가 움직이기라면...
-                case Mode.MOVE:
-                    # 조이스틱의 움직임이 감지되면(방향 변경이 감지되면) 플레이어 이동
-                    if signal_observer.check_direction_changed():
-                            # 플레이어가 움직일수 있다면 움직임
-                            if player.move(signal_observer.current_direction):
-                                # 움직이고 나서, 막대기가 있다면 플레이어 막대기 카운트 + 1
-                                if item_dropper.remove_stick():
-                                    player.stick_num += 1
-                                    player.score += 1
-                                
-                                # 미로에 있는 모든 야생동물에 대해서 우선 플레이어가 움직여서 본인과 마주쳤는지 확인
-                                for wild_life in maze.wildlife_list:
-                                    # 만약 플레이어가 스스로 야생동물과 마주쳤다면 게임 오버
-                                    if wild_life.is_encount_player():
-                                        game_over = True
-                                        break
-                                    # 아직 마주치지 않았다면 해당 야생동물은 한턴 이동함
-                                    wild_life.progress_one_turn()
-                                    # 야생동물 이동 후에 플레이어와 마주쳤다면 게임 오버
-                                    if wild_life.is_encount_player():
-                                        game_over = True
-                                        break
-                                
-                                if game_over: break
-                                
-                                maze.turn += 1
-                                
-                                # 터미널 디버깅 기능이 켜져있다면
-                                if print_terminal_debuging:
-                                    # 턴수 출력
-                                    terminal_debugger.print_turn_count()
-                                    # 플레이어의 막대기 수 출력
-                                    terminal_debugger.print_player_stick_num()
-                                    # 플레이어의 점수 출력
-                                    terminal_debugger.print_player_score()
-                    
-                    # 5버튼이 눌린것이 감지되면 칸 선택 모드로 변경
-                    elif signal_observer.check_five_button_pressed():
-                        maze.mode = Mode.SELECT
-                        # 커서의 시작 지점을 플레이어의 현 좌표로 설정
-                        cursor.point_set((player.current_row, player.current_col))
-                        if print_terminal_debuging:
-                            print("Mode: 칸 선택 모드로 전환")
+        # -----------------------------------------------------
+        # 게임 시작 부분
+        while True:
+            game_over:bool = False
 
-                    # 플레이어가 출구에 도착한 상태에서 6번 버튼을 누르면 다음 스테이지로 넘어감
-                    elif signal_observer.check_six_button_pressed():
-                        if player.is_player_arrived_exit():
-                            maze.stage +=1
-                            break
-                    
-                # 미로의 모드가 칸 선택이라면...
-                case Mode.SELECT:
-                    if signal_observer.check_five_button_pressed():
-                        maze.mode = Mode.DIR
-                        if print_terminal_debuging:
-                            print("Mode: 방향 선택 모드로 전환")
-
-                    elif signal_observer.check_six_button_pressed():
-                        maze.mode = Mode.MOVE
-                        if print_terminal_debuging:
-                            print("Mode: 이동 모드로 전환")
-                    
-                    elif signal_observer.check_direction_changed():
-                        # 커서를 조이스틱 방향으로 이동시킴
-                        cursor.move(signal_observer.current_direction)
-                
-                # 미로의 모드가 방향 설정이라면...
-                case Mode.DIR:
-                    if signal_observer.check_direction_changed():
-                        cursor.set_dir(signal_observer.current_direction)
-                    
-                    # 5번 버튼이 눌리면 울타리 설치 시도
-                    elif signal_observer.check_five_button_pressed():
-                        # 플레이어의 막대기 개수가 울타리 세우기에 필요한 막대기 수보다 많은지 확인
-                        if player.stick_num >= need_stick_num:
-                            # 현재 커서 위치 및 방향에 울타리를 세울수 있는지 확인
-                            if player.place_fence(cursor.current_point, cursor.current_dir):
-                                # 세우는데 성공했을 경우에만 플레이어 막대기 개수를 뺌
-                                player.stick_num -= need_stick_num
-                                # 울타리를 설치하고 나면 모드를 바로 MOVE로 설정
-                                maze.mode = Mode.MOVE
-                                if print_terminal_debuging:
-                                    print("Player: 울타리 세우기 성공")
-                    
-                    elif signal_observer.check_six_button_pressed():
-                        maze.mode = Mode.SELECT
-                        if print_terminal_debuging:
-                            print("Mode: 칸 선택 모드로 전환")
-        
-        # 게임 오버 상태가 아닐때만 수행
-        if not game_over:
-            # 스테이지 초기화. 기존 객체를 그대로 전달받음
+            # 미로 최초 초기화
             initialize_maze(
                 maze = maze, 
                 player = player,
@@ -337,19 +213,159 @@ def main():
                 maze_bradier = maze_braider, 
                 item_dropper = item_dropper, 
                 maze_renderer = maze_renderer,
-                cursor = cursor,
                 wildlife = wildlife,
-                first_using = False)
-        else:
-            # 게임 오버시 마지막으로 플레이어와 야생동물이 마주친 그림을 LCD에 출력함
-            lcd_controller.show_the_image(maze_renderer.draw_maze())
-            time.sleep(1)
+                cursor = cursor,
+                first_using = True)
+            
+            # 타이틀을 출력함
+            lcd_controller.show_the_image(maze_renderer.draw_title())
 
-    # 게임 오버 화면 출력
-    lcd_controller.show_the_image(maze_renderer.draw_gameover())
-    
-    if terminal_debugger:
-        print("----게임 오버----")
+            # 5번 버튼을 감지하면 타이틀에서 게임 시작으로 넘어감
+            while True:
+                if signal_observer.check_five_button_pressed():
+                    maze.mode = Mode.MOVE
+                    break
+                time.sleep(0.02)
+
+            # 스테이지 시작 및 무한 반복
+            while not game_over:
+                # 미로 이미지를 새로고침 및 LCD에 출력함
+                lcd_controller.show_the_image(maze_renderer.draw_maze())
+
+                if print_terminal_debuging:
+                    print("-----------------")
+                    terminal_debugger.print_stage_num()
+
+                # 입력을 주기적으로 감지
+                while not game_over:
+                    lcd_controller.show_the_image(maze_renderer.draw_maze())
+                    time.sleep(0.02)
+                    # 미로의 모드에 따라 입력의 역할이 달라짐.
+                    match maze.mode:
+                        # 미로의 모드가 움직이기라면...
+                        case Mode.MOVE:
+                            # 조이스틱의 움직임이 감지되면(방향 변경이 감지되면) 플레이어 이동
+                            if signal_observer.check_direction_changed():
+                                    # 플레이어가 움직일수 있다면 움직임
+                                    if player.move(signal_observer.current_direction):
+                                        # 움직이고 나서, 막대기가 있다면 플레이어 막대기 카운트 + 1
+                                        if item_dropper.remove_stick():
+                                            player.stick_num += 1
+                                            player.score += 1
+
+                                        # 미로에 있는 모든 야생동물에 대해서 우선 플레이어가 움직여서 본인과 마주쳤는지 확인
+                                        for wild_life in maze.wildlife_list:
+                                            # 만약 플레이어가 스스로 야생동물과 마주쳤다면 게임 오버
+                                            if wild_life.is_encount_player():
+                                                game_over = True
+                                                break
+                                            # 아직 마주치지 않았다면 해당 야생동물은 한턴 이동함
+                                            wild_life.progress_one_turn()
+                                            # 야생동물 이동 후에 플레이어와 마주쳤다면 게임 오버
+                                            if wild_life.is_encount_player():
+                                                game_over = True
+                                                break
+                                            
+                                        if game_over: break
+
+                                        maze.turn += 1
+
+                                        # 터미널 디버깅 기능이 켜져있다면
+                                        if print_terminal_debuging:
+                                            # 턴수 출력
+                                            terminal_debugger.print_turn_count()
+                                            # 플레이어의 막대기 수 출력
+                                            terminal_debugger.print_player_stick_num()
+                                            # 플레이어의 점수 출력
+                                            terminal_debugger.print_player_score()
+
+                            # 5버튼이 눌린것이 감지되면 칸 선택 모드로 변경
+                            elif signal_observer.check_five_button_pressed():
+                                maze.mode = Mode.SELECT
+                                # 커서의 시작 지점을 플레이어의 현 좌표로 설정
+                                cursor.point_set((player.current_row, player.current_col))
+                                if print_terminal_debuging:
+                                    print("Mode: 칸 선택 모드로 전환")
+
+                            # 플레이어가 출구에 도착한 상태에서 6번 버튼을 누르면 다음 스테이지로 넘어감
+                            elif signal_observer.check_six_button_pressed():
+                                if player.is_player_arrived_exit():
+                                    maze.stage +=1
+                                    break
+                                
+                        # 미로의 모드가 칸 선택이라면...
+                        case Mode.SELECT:
+                            if signal_observer.check_five_button_pressed():
+                                maze.mode = Mode.DIR
+                                if print_terminal_debuging:
+                                    print("Mode: 방향 선택 모드로 전환")
+
+                            elif signal_observer.check_six_button_pressed():
+                                maze.mode = Mode.MOVE
+                                if print_terminal_debuging:
+                                    print("Mode: 이동 모드로 전환")
+
+                            elif signal_observer.check_direction_changed():
+                                # 커서를 조이스틱 방향으로 이동시킴
+                                cursor.move(signal_observer.current_direction)
+
+                        # 미로의 모드가 방향 설정이라면...
+                        case Mode.DIR:
+                            if signal_observer.check_direction_changed():
+                                cursor.set_dir(signal_observer.current_direction)
+
+                            # 5번 버튼이 눌리면 울타리 설치 시도
+                            elif signal_observer.check_five_button_pressed():
+                                # 플레이어의 막대기 개수가 울타리 세우기에 필요한 막대기 수보다 많은지 확인
+                                if player.stick_num >= need_stick_num:
+                                    # 현재 커서 위치 및 방향에 울타리를 세울수 있는지 확인
+                                    if player.place_fence(cursor.current_point, cursor.current_dir):
+                                        # 세우는데 성공했을 경우에만 플레이어 막대기 개수를 뺌
+                                        player.stick_num -= need_stick_num
+                                        # 울타리를 설치하고 나면 모드를 바로 MOVE로 설정
+                                        maze.mode = Mode.MOVE
+                                        if print_terminal_debuging:
+                                            print("Player: 울타리 세우기 성공")
+
+                            elif signal_observer.check_six_button_pressed():
+                                maze.mode = Mode.SELECT
+                                if print_terminal_debuging:
+                                    print("Mode: 칸 선택 모드로 전환")
+
+                # 게임 오버 상태가 아닐때만 수행
+                if not game_over:
+                    # 스테이지 초기화. 기존 객체를 그대로 전달받음
+                    initialize_maze(
+                    maze = maze, 
+                    player = player,
+                    maze_generator = maze_generator, 
+                    maze_bradier = maze_braider, 
+                    item_dropper = item_dropper, 
+                    maze_renderer = maze_renderer,
+                    cursor = cursor,
+                    wildlife = wildlife,
+                    first_using = False)
+                else:
+                    # 게임 오버시 마지막으로 플레이어와 야생동물이 마주친 그림을 LCD에 출력함
+                    lcd_controller.show_the_image(maze_renderer.draw_maze())
+                    time.sleep(1)
+
+            # 최고 점수/스테이지 갱신
+            global highest_score, highest_stage
+            highest_score = max(highest_score, player.score)
+            highest_stage = max(highest_stage, maze.stage)
+
+            # 게임 오버 화면 출력
+            lcd_controller.show_the_image(maze_renderer.draw_gameover(highest_score = highest_score, highest_stage = highest_stage))
+
+            if terminal_debugger:
+                print("----게임 오버----")
+
+            # 5번 버튼이 눌릴때까지 대기
+            while True:
+                if signal_observer.check_five_button_pressed():
+                    break
+            break
 
 if __name__ == "__main__":
     main()
