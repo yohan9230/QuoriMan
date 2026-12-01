@@ -163,13 +163,6 @@ def initialize_maze(maze:Maze, player:Player, maze_generator:MazeGenerator, maze
     # 막대기 위치 결정
     item_dropper.decide_stick_pos()
 
-# 미로 이미지를 새로고침 및 LCD에 출력. 플레이어, 막대기 등 모든 객체 포함
-def refresh_maze_image(maze_renderer:Renderer, lcd_controller:LCD):
-    """미로 이미지를 새로고침 및 LCD에 출력함. 플레이어, 막대기 등 모든 객체 포함"""
-    # 미로 이미지 만들기
-    maze_image = maze_renderer.draw_maze()
-    # 미로 화면 내보내기
-    lcd_controller.show_the_image(maze_image)
 
 def main():
     # -----------------------------------------------------
@@ -232,7 +225,7 @@ def main():
     # 스테이지 시작 및 반복
     while not game_over:
         # 미로 이미지를 새로고침 및 LCD에 출력함
-        refresh_maze_image(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
+        lcd_controller.show_the_image(maze_renderer.draw_maze())
         
         if print_terminal_debuging:
             print("-----------------")
@@ -240,7 +233,7 @@ def main():
 
         # 입력을 주기적으로 감지
         while not game_over:
-            refresh_maze_image(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
+            lcd_controller.show_the_image(maze_renderer.draw_maze())
             time.sleep(0.02)
             # 미로의 모드에 따라 입력의 역할이 달라짐.
             match maze.mode:
@@ -349,7 +342,8 @@ def main():
                 first_using = False)
         else:
             # 게임 오버시 마지막으로 플레이어와 야생동물이 마주친 그림을 LCD에 출력함
-            refresh_maze_image(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
+            lcd_controller.show_the_image(maze_renderer.draw_maze())
+            time.sleep(1)
 
     # 게임 오버 화면 출력
     lcd_controller.show_the_image(maze_renderer.draw_gameover())
