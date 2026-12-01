@@ -86,6 +86,7 @@ class Renderer:
         self.wildlife_icon_color = "yellow"
         self.title_color = self.background_color
         self.gameover_color = self.background_color
+        self.background_grid_wall_color = (40,40,40)    # 타이틀, 게임오버 배경 격자 벽 색
         
         # -----------------------------------------------------
         # 미로 화면
@@ -398,7 +399,7 @@ class Renderer:
         - LCD 출력은 안함. 
         - maze_image 이미지 반환"""
         # 배경을 그리기 전, 기본 배경으로 초기화
-        self.maze_brush.rectangle((0, 0, self.screen_width-1, self.screen_height-1), self.background_color, width = 2)
+        self.maze_brush.rectangle((0, 0, self.screen_width-1, self.screen_height-1), self.background_color)
         maze_size = self.maze.maze_size
         for row in range(maze_size):
             for col in range(maze_size):
@@ -423,11 +424,26 @@ class Renderer:
         ## 오른쪽 정렬: 현 막대기 소지 개수 출력
         self.maze_brush.text(self.info_right_start_pos, f"Stick: {self.player.stick_num}", fill = "white", font = self.info_font, anchor = "rm")
         return self.maze_image
+    
+    # 타이틀 및 게임 오버 화면에서 배경으로 쓸 격자를 그리는 함수
+    def _draw_background_grid(self, brush:ImageDraw):
+        """타이틀 및 게임 오버 화면에서 배경으로 쓸 격자를 그리는 함수"""
+        brush.rectangle((0, 0, self.screen_width-1, self.screen_height-1), self.background_color)
+        
+        for row in range(self.maze.maze_size):
+            for col in range(self.maze.maze_size):
+                pillar_anchor = self.find_pillar_anchor_point(row, col)
+                brush.rectangle(self.return_up_wall_points(pillar_anchor), fill = self.background_grid_wall_color)
+                brush.rectangle(self.return_right_wall_points(pillar_anchor), fill = self.background_grid_wall_color)
+                brush.rectangle(self.return_down_wall_points(pillar_anchor), fill = self.background_grid_wall_color)
+                brush.rectangle(self.return_left_wall_points(pillar_anchor), fill = self.background_grid_wall_color)
+
     # -----------------------------------------------------
     
     # 타이틀 화면을 그리는 함수
     def draw_title(self):
         """타이틀을 그리는 함수"""
+        self._draw_background_grid(self.title_brush)
         self.title_brush.text(self.title_header1_mid_pos, f"QuoriMan", font = self.title_header1_font, anchor = "mm")
         self.title_brush.text(self.title_info_mid_pos, f"press #5 to start", font = self.info_font, anchor = "mm")
         return self.title_image
@@ -435,6 +451,7 @@ class Renderer:
     # 게임 오버 화면을 그리는 함수
     def draw_gameover(self, highest_score:int, highest_stage:int):
         """게임 오버 화면을 그리는 함수"""
+        self._draw_background_grid(self.gameover_brush)
         self.gameover_brush.text(self.gameover_header1_mid_pos, f"GameOver", font = self.gameover_header1_font, anchor = "mm")
         self.gameover_brush.text(self.gameover_info1_mid_pos, f"Stage: {self.maze.stage}", font = self.info_font, anchor = "mm")
         self.gameover_brush.text(self.gameover_info2_mid_pos, f"Score(stick collect): {self.player.score}", font = self.info_font, anchor = "mm")
