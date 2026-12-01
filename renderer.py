@@ -55,10 +55,9 @@ class Renderer:
         self.info_font_size = 16
         # 타이틀의 게임 제목 줄 폰트 크기
         self.title_header1_font_size = 40
-        # 미로 그림 시작 지점. 모든 그림의 시작지점은 왼쪽 상단으로 고정
-        self.start_x = 10
-        self.start_y = 20
-        
+        # 게임 오버의 제목 줄 폰트 크기
+        self.gameover_header1_font_size = 30
+
         # -----------------------------------------------------
         # 아이콘 그리기 여부
         self.start_point_icon:bool = False
@@ -74,15 +73,6 @@ class Renderer:
         self.exit_icon_margin:int = None
         self.wildlife_icon_margin:int = None
         
-        # 상단 정보줄 텍스트의 시작 지점(첫 글자의 가장 왼쪽/오른쪽, 중간 높이) 설정
-        self.info_left_start_pos = (self.start_x, 9)
-        self.info_right_start_pos = (self.screen_width - self.start_x - 1, 9)
-        
-        # 타이틀 제목 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
-        self.title_header1_mid_pos = ((self.screen_width / 2), ((self.screen_height / 2) - (self.title_header1_font_size / 2)))
-        # 타이틀 정보 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
-        self.title_info_mid_pos = ((self.screen_width/2), ((self.screen_height/2) + (self.info_font_size/2)))
-        
         # 배경색 및 벽 색
         self.background_color = "black"
         self.wall_color = (255, 255, 255)
@@ -95,19 +85,50 @@ class Renderer:
         self.cursor_dir_color = (255, 0, 255)   # 마젠타 색
         self.wildlife_icon_color = "yellow"
         self.title_color = self.background_color
+        self.gameover_color = self.background_color
         
+        # -----------------------------------------------------
+        # 미로 화면
+        # 미로 그림 시작 지점. 모든 그림의 시작지점은 왼쪽 상단으로 고정
+        self.start_x = 10
+        self.start_y = 20
+        # 상단 정보줄 텍스트의 시작 지점(첫 글자의 가장 왼쪽/오른쪽, 중간 높이) 설정
+        self.info_left_start_pos = (self.start_x, 9)
+        self.info_right_start_pos = (self.screen_width - self.start_x - 1, 9)
         # 배경 이미지와 해당 배경위에 그림을 그릴 수 있는 "브러시" 객체 생성
         self.maze_image = Image.new("RGB",(self.screen_width, self.screen_height), self.background_color)
         self.maze_brush = ImageDraw.Draw(self.maze_image)
         # 정보줄 폰트 객체
         self.info_font = ImageFont.load_default(size = self.info_font_size)
         
-        # 타이틀 이미지와 해당 타이틀 위에 그림을 그릴 수 있는 브러시 객체 생성
+        # -----------------------------------------------------
+        # 타이틀 화면
+        # 타이틀 화면 이미지를 만듬
         self.title_image = Image.new("RGB", (self.screen_width, self.screen_height), self.title_color)
         self.title_brush = ImageDraw.Draw(self.title_image)
+        
         # 타이틀 폰트 텍스트 객체
         self.title_header1_font = ImageFont.load_default(size = self.title_header1_font_size)
+        # 타이틀 제목 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
+        self.title_header1_mid_pos = ((self.screen_width / 2), ((self.screen_height / 2) - (self.title_header1_font_size / 2)))
+        # 타이틀 정보 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
+        self.title_info_mid_pos = ((self.screen_width/2), ((self.screen_height/2) + (self.info_font_size/2)))
 
+        # -----------------------------------------------------
+        # 게임 오버 화면
+        # 게임 오버 화면 이미지를 만듬
+        self.gameover_image = Image.new("RGB", (self.screen_width, self.screen_height), self.gameover_color)
+        self.gameover_brush = ImageDraw.Draw(self.gameover_image)
+
+        # 게임 오버 폰트 텍스트 객체
+        self.gameover_header1_font = ImageFont.load_default(size = self.gameover_header1_font_size)
+        # 게임 오버 화면의 제목 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
+        self.gameover_header1_mid_pos = ((self.screen_width / 2), ((self.screen_height / 2) - (self.title_header1_font_size / 2)))
+        # 게임 오버 화면의 정보 첫번째 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
+        self.gameover_info1_mid_pos = ((self.screen_width/2), ((self.screen_height/2) + (self.info_font_size/2)))
+        # 게임 오버 화면의 정보 두번째 줄 텍스트의 시작 지점(문장 전체의 중앙 지점)
+        self.gameover_info2_mid_pos = ((self.screen_width/2), ((self.screen_height/2) + (self.info_font_size/2)*3))
+        
     # 각종 아이콘의 색을 변경하는 함수
     def set_icon_color(self, background_color = (0,0,0), wall_color = (255, 255, 255), fence_color = "orange", start_point_icon_color = "blue", cursor_color = (135, 206, 235), player_icon_color = "red", stick_icon_color = "brown", exit_icon_color = "green", cursor_dir_color = (255, 0, 255), wildlife_icon_color = "yellow"):
         """각종 아이콘의 색을 변경하는 함수"""
@@ -405,7 +426,13 @@ class Renderer:
         self.title_brush.text(self.title_header1_mid_pos, f"QuoriMan", font = self.title_header1_font, anchor = "mm")
         self.title_brush.text(self.title_info_mid_pos, f"press #5 to start", font = self.info_font, anchor = "mm")
         return self.title_image
-        
+
+    def draw_gameover(self):
+        self.gameover_brush.text(self.gameover_header1_mid_pos, f"GameOver", font = self.gameover_header1_font, anchor = "mm")
+        self.gameover_brush.text(self.gameover_info1_mid_pos, f"Stage: {self.maze.stage}", font = self.info_font, anchor = "mm")
+        self.gameover_brush.text(self.gameover_info2_mid_pos, f"Score(stick collect): {self.player.score}", font = self.info_font, anchor = "mm")
+        return self.gameover_image
+
 # -----------------------------------------------------
 # LCD에 직접 미로를 띄움
 

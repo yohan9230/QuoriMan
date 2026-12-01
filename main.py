@@ -171,14 +171,6 @@ def refresh_maze_image(maze_renderer:Renderer, lcd_controller:LCD):
     # 미로 화면 내보내기
     lcd_controller.show_the_image(maze_image)
 
-# 타이틀 이미지를 만들고 LCD에 출력
-def show_title(maze_renderer:Renderer, lcd_controller:LCD):
-    """타이틀 이미지를 만들고 LCD에 출력"""
-    # 타이틀 이미지 만들기
-    title_image = maze_renderer.draw_title()
-    # 타이틀 화면 내보내기
-    lcd_controller.show_the_image(title_image)
-
 def main():
     # -----------------------------------------------------
     maze = Maze(maze_size)
@@ -228,7 +220,7 @@ def main():
     game_over:bool = False
     
     # 타이틀을 출력함
-    show_title(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
+    lcd_controller.show_the_image(maze_renderer.draw_title())
     
     # 5번 버튼을 감지하면 타이틀에서 게임 시작으로 넘어감
     while True:
@@ -359,7 +351,11 @@ def main():
             # 게임 오버시 마지막으로 플레이어와 야생동물이 마주친 그림을 LCD에 출력함
             refresh_maze_image(maze_renderer = maze_renderer, lcd_controller = lcd_controller)
 
-    print("----게임 오버----")
+    # 게임 오버 화면 출력
+    lcd_controller.show_the_image(maze_renderer.draw_gameover())
+    
+    if terminal_debugger:
+        print("----게임 오버----")
 
 if __name__ == "__main__":
     main()
