@@ -86,6 +86,8 @@ class Maze:
         # 야생동물 객체를 담는 리스트
         self.wildlife_list = []
         
+        # 다익스트라 맵(거리 지도)
+        self.distance_map = None
         
         # 미로의 모드를 타이틀 모드로 초기화
         self.mode = Mode.TITLE
@@ -337,16 +339,48 @@ class Maze:
                     points_que.append(next_point)
                     # 현 위치를 방문할 곳으로 추가.(후보 걸음수 = 현 위치 걸음수 + 1)
                     distance_map[next_point[0]][next_point[1]] = distance_map[current_point[0]][current_point[1]] + 1
+        self.distance_map = distance_map
         return distance_map
         
     # 거리를 반환하는 함수. 길이 없으면 -1을 반환.
     def is_there_path(self, start_point:tuple, end_point:tuple, virtual_fence_point:tuple = None, virtual_fence_dir:Direction = None):
         """거리를 반환하는 함수. 길이 없으면 -1을 반환."""
         # 플레이어의 위치가 바뀌거나, 울타리가 지어지거나, 스테이지가 바뀌는 등 사실상 모든 행위에 다익스트라 맵을 다시 만드는게 정신건강에 좋을 듯 함
-        distance_map = self._make_distance_map(start_point = start_point, virtual_fence_point = virtual_fence_point, virtual_fence_dir = virtual_fence_dir)
+        self.distance_map = self._make_distance_map(start_point = start_point, virtual_fence_point = virtual_fence_point, virtual_fence_dir = virtual_fence_dir)
         
-        return distance_map[end_point[0]][end_point[1]]
-        
+        return self.distance_map[end_point[0]][end_point[1]]
+    
+    # 다익스트라 맵내에 -1(도달할 수 없는 곳)이 존재하면 False를 반환하는 함수
+    def _is_player_can_go_everywhere(self):
+        """다익스트라 맵내에 -1(도달할 수 없는 곳)이 존재하면 False를 반환하는 함수"""
+        for row in range(self.maze_size):
+            for col in range(self.maze_size):
+                if self.distance_map[row][col] == -1:
+                    return False
+        return True
+    
+    # 최종적으로 만들어진 미로에 브릿지가 있는지 확인하는 함수
+    def have_bridge(self):
+        """최종적으로 만들어진 미로에 브릿지가 있는지 확인하는 함수"""
+        # 모든 위치에서 검사
+        for row in range(self.maze_size):
+            for col in range(self.maze_size):
+                # 검사하는 위치는 어느곳이든 상관 없음. 브릿지의 정의가 한 그래프를 두곳으로 나누는 지점이기 때문(그리고 그래프 = 미로)
+                # 벽이 있을경우 검사 스킵
+                if not self.is_there_wall(row, col, Direction.DOWN):
+                    # 현 위치에서 아래에 울타리를 지었다고 가정하고 다익스트라 맵을 만듬
+                    self._make_distance_map(start_point = (row,col), virtual_fence_point = (row, col), virtual_fence_dir = Direction.DOWN)
+                    if not self._is_player_can_go_everywhere():
+                        return True 
+                # 마찬가지로 이번엔 오른쪽 방향으로 검사
+                # 벽이 있을 경우 스킵
+                if not self.is_there_wall(row, col, Direction.RIGHT):
+                    # 현 위치에서 오른쪽 방향에 울타리를 지었다고 가정하고 다익스트라 맵을 만듬
+                    self._make_distance_map(start_point = (row,col), virtual_fence_point = (row, col), virtual_fence_dir = Direction.RIGHT)
+                    if not self._is_player_can_go_everywhere():
+                        return True
+        # 모든 칸에서 검사했음에도 미로가 두곳으로 나뉘는 지점이 없다면 브릿지가 없다고 판별
+        return False
 
 # 직접 실행할때만 동작하는 실행코드
 if __name__ == "__main__":

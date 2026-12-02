@@ -114,27 +114,30 @@ def initialize_maze(maze:Maze, player:Player, maze_generator:MazeGenerator, maze
             cursor_dir_color = cursor_dir_color,
             wildlife_icon_color = wildlife_icon_color
         )
-
-    else:
-        # 두번째 이상 호출부터면 이전 스테이지의 영향을 받지 않기 위해 일부 객체 초기화
+    while True: # 미로에 브릿지가 없을때까지 무한 미로 생성
         maze.reset()
+        
         maze_generator.reset()
+        maze_generator.generate_maze()
+        
         maze_braider.reset()
+        # 막다른 길을 찾고, 해당 막다른 길의 벽 방향을 리스트로 저장함
+        maze_braider.find_end_pos_and_wall_dir()
+        # 막다른 길 후보를 섞음
+        maze_braider.shuffle_dir_list()
+        
+        # 막다른 길 제거
+        maze_braider.braid_maze()
+
         item_dropper.reset()
         cursor.reset()
+        
+        if not maze.have_bridge():
+            break
     
     # 플레이어와 출구의 시작 위치 랜덤으로 정해짐(플레이어와 출구의 위치는 항상 정 반대편 면임)
     maze.place_player_and_exit()
-    # 미로 생성
-    maze_generator.generate_maze()
     
-    # 막다른 길을 찾고, 해당 막다른 길의 벽 방향을 리스트로 저장함
-    maze_braider.find_end_pos_and_wall_dir()
-    # 막다른 길 후보를 섞음
-    maze_braider.shuffle_dir_list()
-    
-    # 막다른 길 제거
-    maze_braider.braid_maze()
     # 플레이어의 시작 위치에 플레이어를 둠
     player.stand_player_start_point(maze.player_start_point)
     # 미로에 야생동물이 스폰되는 위치를 저장한 리스트를 새롭게 뽑음
