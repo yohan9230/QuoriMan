@@ -79,7 +79,6 @@ class Player:
 if __name__ == "__main__":
     from maze_generator import MazeGenerator
     from maze_braider import MazeBraider
-    import time
 
     # -----------------------------------------------------
     maze_size = int(input("미로 크기 입력: "))
