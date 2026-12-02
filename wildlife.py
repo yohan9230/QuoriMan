@@ -174,7 +174,7 @@ class WildLife():
             self.move(this_time_dir)
     
     # 지금 이 야생동물과 플레이어가 같은 칸에 있는지 확인하는 함수
-    def is_encount_player(self):
+    def is_encounter_player(self):
         if self.current_point == (self.player.current_row, self.player.current_col):
             return True
         return False
