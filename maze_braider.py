@@ -2,6 +2,7 @@
 from maze import Maze
 import random
 
+# 미로의 막다른 길을 없애는 객체. 미로 만들때마다 일회성 호출.
 class MazeBraider:
     maze:Maze
     def __init__(self, maze:Maze):

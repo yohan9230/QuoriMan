@@ -4,11 +4,16 @@ from player import Player
 from enum import Enum
 import random
 
+# 야생동물의 목표 지점의 종류
 class GoalPointType(Enum):
+    # 플레이어의 앞쪽 N칸을 목표칸으로 삼음
     FRONTWARD = 0
+    # 플레이어의 뒤쪽 N칸을 목표칸으로 삼음
     BACKWARD = 1
+    # 플레이어 위치를 목표칸으로 삼음
     PLAYER = 2
-    
+
+# 야생동물 객체를 정의한 클래스.
 class WildLife():
     def __init__(self, maze:Maze, player:Player, tracking_distance:int):
         self.maze = maze
@@ -175,6 +180,7 @@ class WildLife():
     
     # 지금 이 야생동물과 플레이어가 같은 칸에 있는지 확인하는 함수
     def is_encounter_player(self):
+        """- 야생동물과 플레이어가 같은 칸에 있는지 확인하는 함수"""
         if self.current_point == (self.player.current_row, self.player.current_col):
             return True
         return False

@@ -4,6 +4,7 @@ import digitalio
 
 from maze import Direction
 
+# 라즈베리 파이의 조이스틱 및 5,6번 버튼의 입력을 감시하는 객체
 class InputObserver:
     def __init__(self):
         # 조이스틱 신호 입력을 받는 객체를 각 변수에 저장
@@ -51,6 +52,8 @@ class InputObserver:
     
     # 조이스틱의 방향이 바뀌었는지 확인하는 함수
     def check_direction_changed(self):
+        """- 조이스틱의 방향이 바뀌었는지 확인하는 함수
+        - 방향을 반환하지 않음. 대신 객체 내 정보로 저장함"""
         # 현재 눌린 방향 검사
         dir = self.read_direction_from_joystick()
         # 이전 값과 다르다면 우선 값 저장
@@ -73,6 +76,8 @@ class InputObserver:
     
     # 5번 버튼이 눌렸는지 확인함
     def check_five_button_pressed(self):
+        """- 5번 버튼이 눌렸는지 확인함
+        - 눌렸으면 True, 안눌렸으면 False 반환"""
         this_time_five_button_signal = self.is_pressed(self.five_button_pin)
         if this_time_five_button_signal and this_time_five_button_signal != self.current_five_button:
             self.current_five_button = this_time_five_button_signal
@@ -87,6 +92,8 @@ class InputObserver:
 
     # 6번 버튼이 눌렸는지 확인함
     def check_six_button_pressed(self):
+        """- 6번 버튼이 눌렸는지 확인함
+        - 눌렸으면 True, 안눌렸으면 False 반환"""
         this_time_six_button_signal = self.is_pressed(self.six_button_pin)
         if this_time_six_button_signal and this_time_six_button_signal != self.current_six_button:
             self.current_six_button = this_time_six_button_signal

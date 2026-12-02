@@ -3,6 +3,7 @@ from maze import Maze
 from player import Player
 import random
 
+# 미로의 아이템을 관리하는 객체. 사실상 막대기를 관리함
 class ItemDropper:
     stick_num:int
     maze:Maze

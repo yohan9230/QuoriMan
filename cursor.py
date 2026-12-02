@@ -1,14 +1,19 @@
+# 미로의 모드가 칸 선택/방향 선택 모드일때 플레이어가 조작하는 커서의 객체를 정의한 파일
 from maze import Maze, Direction
 
+# 커서 객체를 정의한 클래스
 class Cursor:
     maze:Maze
     
     def __init__(self, maze):
         self.maze = maze
+        # 커서의 현 위치와 방향을 객체에 저장함
         self.current_point:tuple = None
         self.current_dir:Direction = Direction.UP
     
+    # 생성자에서 작업을 똑같이 진행함
     def reset(self):
+        """생성자에서 작업을 똑같이 진행함"""
         self.current_point = None
         self.current_dir = Direction.UP
     

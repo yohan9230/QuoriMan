@@ -7,6 +7,7 @@ import digitalio
 # LCD 디스플레이 컨트롤러 칩
 from adafruit_rgb_display import st7789
 
+# LCD 관련 동작을 할 수 있는 객체.
 class LCD:
     # 자동 완성 켜지게 먼저 선언
     CS_chip_select_pin:digitalio.DigitalInOut

@@ -2,6 +2,7 @@
 
 from maze import Maze, Direction, Wall
 
+# 플레이어가 플레이 할 플레이어 객체
 class Player:
     maze:Maze
     

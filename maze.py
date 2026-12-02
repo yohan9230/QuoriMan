@@ -5,6 +5,8 @@ import sys
 
 # 방향
 class Direction(IntEnum):
+    """- 4방향. 위쪽 0부터 시계방향으로 +1
+    - 숫자랑 동일한 취급임"""
     UP = 0
     RIGHT = 1
     DOWN = 2
@@ -12,12 +14,18 @@ class Direction(IntEnum):
 
 # 벽 종류
 class Wall(IntEnum):
+    """- 벽의 타입을 정의한 Enum.
+    - 숫자랑 동일한 취급임
+    - EMPTY, WALL, FENCE"""
     EMPTY  = 0 # bool로 치면 False
     WALL = 1 # bool로 치면 True
     FENCE = 2 # bool로 치면 True
     
 # 조작 모드(이동, 칸선택, 방향 선택)
 class Mode(Enum):
+    """- 미로의 모드를 정의한 Enum.
+    - 숫자 취급 안됨.
+    - TITLE, MOVE, SELECT, DIR"""
     TITLE = -1
     MOVE = 0
     SELECT = 1
@@ -226,6 +234,8 @@ class Maze:
 
     ## 미로 밖 좌표인지 확인하는 함수
     def out_of_maze(self, row, col):
+        """- (row, col) 위치가 미로 밖 좌표인지 확인하는 함수.
+        - 미로 밖이면 False 반환"""
         if row < 0 or row > self.maze_size-1 or col < 0 or col > self.maze_size-1:
             return True
         return False
@@ -257,9 +267,13 @@ class Maze:
 
     # 미로의 출구와 플레이어의 위치를 결정하는 함수
     def place_player_and_exit(self):
+        """- 미로의 출구와 플레이어의 위치를 결정하는 함수
+        - 반환값 없음"""
         # 플레이어가 놓일 미로의 벽면 방향 결정
         self.player_start_point_side_dir = Direction(random.randint(Direction.UP, Direction.LEFT))
+        # 정해진 벽면에서 무작위 10칸중 하나를 결정.
         player_random_value = random.randint(0, self.maze_size-1)
+        # 정해진 벽면에서 (플레이어와 동일하게, 하지만 플레이어 난수와 동일한 값을 가지는건 아님) 무작위 10칸중 하나를 결정.
         exit_random_value = random.randint(0, self.maze_size-1)
         match self.player_start_point_side_dir:
             # 플레이어의 스폰 벽 방향 반대편에 출구 위치를 결정함

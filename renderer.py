@@ -13,7 +13,8 @@ from player import Player
 from item_dropper import ItemDropper
 from cursor import Cursor
 
-
+# 렌더링(그림을 그림)을 하는 객체.
+# LCD 조작은 이 객체가 맡지 않음
 class Renderer:
     screen_width:int
     screen_height:int
@@ -391,6 +392,7 @@ class Renderer:
     
     # 곰을 그리는 함수
     def _draw_bear(self):
+        """곰을 그리는 함수"""
         for wildlife in self.maze.wildlife_list:
             points = self.return_triangle_pos_with_facing_dir(point = wildlife.current_point, dir = wildlife.facing, margin = self.wildlife_icon_margin)
             self.maze_brush.polygon(points, fill = self.wildlife_icon_color)

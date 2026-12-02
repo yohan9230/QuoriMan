@@ -2,6 +2,7 @@
 from maze import Direction, Maze
 import random
 
+# DFS 기반으로 미로를 만드는 클래스. 미로 생성시 일회성 호출
 class MazeGenerator():
     # Direction과 순서가 동일함
     DIR_ROW = [-1, 0, 1, 0]
@@ -79,6 +80,8 @@ class MazeGenerator():
 
     # 갈수 있는 방향이 없을때 한걸음 뒤로 이동
     def backward(self):
+        """- 미로를 생성중에 갈수 있는 방향이 없을 때 자기가 왔던 곳으로 한걸음 뒤로 이동
+        - DFS"""
         self.visitied_pos_stack.pop()
         if not self.visitied_pos_stack:
             return
@@ -96,6 +99,7 @@ class MazeGenerator():
     
     # 가려는 방향을 정하고, 그쪽 방향의 벽을 부수고 MazeGenerator가 한칸 이동함.
     def remove_wall_and_move_once(self):
+        """가려는 방향을 정하고, 그쪽 방향의 벽을 부수고 MazeGenerator가 한칸 이동함."""
         candidate_dir = self.find_candidate_next_dir()
         while not candidate_dir:
             self.backward()
@@ -120,6 +124,7 @@ class MazeGenerator():
 
     # 위 함수들을 종합하여, 최종적으로 미로를 만드는 함수. 정상 종료시 True를 반환함
     def generate_maze(self):
+        """- 최종적으로 미로를 만드는 함수. 정상 종료시 True를 반환함"""
         while self.visitied_pos_stack:
             self.remove_wall_and_move_once()
         return True
