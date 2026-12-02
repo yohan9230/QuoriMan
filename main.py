@@ -15,7 +15,7 @@ import time
 import random
 
 # 터미널 출력 여부(디버깅용)
-print_terminal_debugging = True
+print_terminal_debugging = False
 
 # -----------------------------------------------------
 # 변경 가능한 상수
